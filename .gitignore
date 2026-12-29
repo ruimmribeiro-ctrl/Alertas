@@ -1,0 +1,8 @@
+dados/*
+!dados/.gitkeep
+*.pbf
+build/
+Payload/
+*.ipa
+App/Info.plist
+*.xcodeproj

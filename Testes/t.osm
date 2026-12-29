@@ -1,0 +1,15 @@
+<osm version="0.6">
+<node id="1" lat="38.70" lon="-9.20"/><node id="2" lat="38.72" lon="-9.20"/><node id="3" lat="38.76" lon="-9.20"/>
+<node id="4" lat="38.705" lon="-9.21"/><node id="5" lat="38.705" lon="-9.19"/>
+<node id="10" lat="38.710" lon="-9.20"><tag k="highway" v="speed_camera"/><tag k="maxspeed" v="50"/></node>
+<node id="11" lat="38.7101" lon="-9.2001"><tag k="highway" v="speed_camera"/><tag k="maxspeed" v="50"/></node>
+<node id="12" lat="38.715" lon="-9.195"><tag k="highway" v="speed_camera"/></node>
+<node id="13" lat="38.718" lon="-9.20"><tag k="highway" v="speed_camera"/></node>
+<node id="14" lat="38.722" lon="-9.20"/>
+<node id="20" lat="38.725" lon="-9.20"/><node id="21" lat="38.745" lon="-9.20"/>
+<way id="100"><nd ref="1"/><nd ref="2"/><tag k="highway" v="primary"/><tag k="maxspeed" v="PT:urban"/></way>
+<way id="101"><nd ref="2"/><nd ref="3"/><tag k="highway" v="trunk"/><tag k="maxspeed:forward" v="80"/><tag k="maxspeed:backward" v="70"/></way>
+<way id="102"><nd ref="4"/><nd ref="5"/><tag k="highway" v="residential"/><tag k="maxspeed" v="30"/></way>
+<relation id="7"><member type="node" ref="14" role="from"/><member type="node" ref="13" role="device"/><tag k="type" v="enforcement"/><tag k="enforcement" v="maxspeed"/><tag k="maxspeed" v="60"/></relation>
+<relation id="8"><member type="node" ref="20" role="from"/><member type="node" ref="21" role="to"/><tag k="type" v="enforcement"/><tag k="enforcement" v="average_speed"/><tag k="maxspeed" v="80"/></relation>
+</osm>

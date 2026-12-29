@@ -1,0 +1,52 @@
+# Todas as semanas: refaz os radares e limites e publica-os no ramo "dados" (a app vai lá buscá-los).
+# Quando o código muda ou a pedido: também compila a app e publica Alertas.ipa em Releases.
+name: Alertas
+on:
+  workflow_dispatch:
+  push: { branches: [main] }
+  schedule: [{ cron: "23 4 * * 1" }]
+permissions: { contents: write }
+concurrency: { group: alertas }
+jobs:
+  dados:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q osmium
+      - run: curl -sSfL --retry 3 -o pt.osm.pbf https://download.geofabrik.de/europe/portugal-latest.osm.pbf
+      - run: python gerar_dados.py pt.osm.pbf dados
+      - name: Travão (não publicar dados estragados)
+        run: |
+          test "$(python -c 'import json;print(len(json.load(open("dados/radares.json"))))')" -ge 50
+          test "$(ls dados | wc -l)" -ge 1000
+      - uses: actions/upload-artifact@v4
+        with: { name: dados, path: dados, retention-days: 3 }
+      - name: Publicar no ramo dados
+        run: |
+          cd dados && git init -q -b dados && git add -A
+          git -c user.name=alertas -c user.email=alertas@users.noreply.github.com commit -qm "Dados $(date +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dados
+  app:
+    needs: dados
+    if: github.event_name != 'schedule'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dados, path: dados }
+      - run: brew install xcodegen && xcodegen generate
+      - name: Compilar sem assinatura
+        run: |
+          set -o pipefail
+          xcodebuild -project Alertas.xcodeproj -scheme Alertas -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            DADOS_URL="https://raw.githubusercontent.com/${{ github.repository }}/dados/" build | tail -n 60
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Alertas.app Payload/
+          test -f Payload/Alertas.app/dados/radares.json
+          zip -qry Alertas.ipa Payload
+      - run: gh release create "v${{ github.run_number }}" Alertas.ipa --title "Alertas ${{ github.run_number }}" --notes "Instalar com o Sideloadly."
+        env: { GH_TOKEN: "${{ github.token }}" }
